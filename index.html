@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>活力醫療中心</title>
     <link rel="stylesheet" href="style.css?v=8" />
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   </head>
   <body>
     <header class="navbar">
@@ -112,6 +116,49 @@
       </div>
     </footer>
     <button id="backToTopBtn" class="back-to-top" title="回到頁頂">⬆</button>
+
+    <div id="chat-fab" style="bottom: 90px; z-index: 9999;">
+      <i class="fa-regular fa-comment-dots"></i>
+    </div>
+
+    <div id="chat-container">
+      <div id="chat-header">
+        <span>👨‍⚕️ 專屬衛教諮詢</span>
+        <i class="fa-solid fa-xmark" id="close-chat" title="關閉"></i>
+      </div>
+
+      <div id="chat-box">
+        <div class="message ai-msg">
+          您好！為了保護您的醫療隱私，請在下方輸入您的<b>「病歷號」</b>並提出問題，系統驗證通過後即可為您解說報告。
+        </div>
+      </div>
+
+      <div id="auth-area">
+        <label for="patient-id">🔑 病患驗證：</label>
+        <input
+          type="text"
+          id="patient-id"
+          placeholder="例如: 0038577"
+          autocomplete="off" />
+        <button id="staff-login-btn">👨‍⚕️ 登入</button>
+        <input
+          type="file"
+          id="pdf-upload"
+          accept="application/pdf"
+          style="display: none" />
+        <button id="upload-btn">📄 上傳報告</button>
+      </div>
+
+      <div id="input-area">
+        <input
+          type="text"
+          id="user-input"
+          placeholder="請問我的報告有異常嗎？"
+          autocomplete="off" />
+        <button id="send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+
     <script>
       // 抓取需要的 DOM 元素
       const track = document.getElementById("carouselTrack");
@@ -371,41 +418,152 @@
           });
       }
 
-      document.getElementById('chat-toggle-btn').addEventListener('click', function() {
-        var container = document.getElementById('chat-iframe-container');
-        if (container.style.display === 'none') {
-            container.style.display = 'block';
-            this.innerHTML = '✖ 關閉諮詢';
-            this.style.backgroundColor = '#dc3545'; // 展開時按鈕變紅色
+      // === 聊天視窗開關邏輯 ===
+      const chatFab = document.getElementById("chat-fab");
+      const chatContainer = document.getElementById("chat-container");
+      const closeChat = document.getElementById("close-chat");
+
+      chatFab.addEventListener("click", () => {
+        chatContainer.style.display = "flex";
+        chatFab.style.display = "none";
+      });
+
+      closeChat.addEventListener("click", () => {
+        chatContainer.style.display = "none";
+        chatFab.style.display = "flex";
+      });
+
+      // === 核心聊天對接 API 邏輯 ===
+      const chatBox = document.getElementById("chat-box");
+      const userInput = document.getElementById("user-input");
+      const patientIdInput = document.getElementById("patient-id");
+      const sendBtn = document.getElementById("send-btn");
+
+      // 必須改為您的 Python 伺服器網址
+      const BACKEND_URL = "https://leo784533.pythonanywhere.com/api/chat";
+      let chatHistory = [];
+
+      function appendMessage(text, sender) {
+        const msgDiv = document.createElement("div");
+        msgDiv.classList.add("message");
+        msgDiv.classList.add(sender === "user" ? "user-msg" : "ai-msg");
+
+        if (sender === "ai") {
+          msgDiv.innerHTML = marked.parse(text);
         } else {
-            container.style.display = 'none';
-            this.innerHTML = '💬 專屬衛教諮詢';
-            this.style.backgroundColor = '#007bff'; // 收合時按鈕恢復藍色
+          msgDiv.textContent = text;
         }
-    });
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      async function sendMessage() {
+        const text = userInput.value.trim();
+        const patientId = patientIdInput.value.trim();
+        if (!text) return;
+
+        appendMessage(text, "user");
+        userInput.value = "";
+        chatHistory.push({ role: "user", parts: text });
+
+        const loadingId = "loading-" + Date.now();
+        const loadingDiv = document.createElement("div");
+        loadingDiv.classList.add("message", "ai-msg");
+        loadingDiv.id = loadingId;
+        loadingDiv.textContent = "系統正在思考中...";
+        chatBox.appendChild(loadingDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+          const payload = { patient_id: patientId, history: chatHistory };
+          const response = await fetch(BACKEND_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await response.json();
+          document.getElementById(loadingId).remove();
+
+          if (response.ok) {
+            appendMessage(data.reply, "ai");
+            chatHistory.push({ role: "model", parts: data.reply });
+          } else {
+            appendMessage("系統發生錯誤：" + (data.error || "無法連線"), "ai");
+            chatHistory.pop();
+          }
+        } catch (error) {
+          document.getElementById(loadingId).remove();
+          appendMessage("網路連線失敗，請確認伺服器是否正常運作。", "ai");
+          chatHistory.pop();
+        }
+      }
+
+      sendBtn.addEventListener("click", sendMessage);
+      userInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") sendMessage();
+      });
+
+      // === 醫護權限與檔案上傳邏輯 ===
+      let currentStaffPassword = "";
+      const staffLoginBtn = document.getElementById("staff-login-btn");
+      const uploadBtn = document.getElementById("upload-btn");
+      const pdfUpload = document.getElementById("pdf-upload");
+
+      staffLoginBtn.addEventListener("click", () => {
+        const pwd = prompt("🔒 請輸入醫護人員專用密碼：");
+        if (pwd) {
+          currentStaffPassword = pwd;
+          uploadBtn.style.display = "inline-block";
+          staffLoginBtn.style.display = "none";
+          appendMessage(
+            "✅ **【系統通知】** 醫護人員模式已啟用，您可以開始上傳報告了。",
+            "ai",
+          );
+        }
+      });
+
+      uploadBtn.addEventListener("click", () => pdfUpload.click());
+
+      pdfUpload.addEventListener("change", async function () {
+        const file = this.files[0];
+        if (!file) return;
+
+        appendMessage(
+          `上傳中：正在將「${file.name}」解析並匯入資料庫...`,
+          "user",
+        );
+
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("staff_password", currentStaffPassword);
+
+        try {
+          // 必須改為您的 Python 伺服器網址
+          const response = await fetch(
+            "https://leo784533.pythonanywhere.com/api/upload_report",
+            {
+              method: "POST",
+              body: formData,
+            },
+          );
+          const data = await response.json();
+
+          if (response.ok) {
+            appendMessage("✅ **【系統通知】** " + data.message, "ai");
+          } else {
+            appendMessage("❌ **【匯入失敗】** " + data.error, "ai");
+            if (response.status === 403) {
+              uploadBtn.style.display = "none";
+              staffLoginBtn.style.display = "inline-block";
+              currentStaffPassword = "";
+            }
+          }
+        } catch (error) {
+          appendMessage("❌ 網路連線錯誤，無法上傳。", "ai");
+        }
+        this.value = "";
+      });
     </script>
-
-    <div
-      id="google_translate_element"
-      style="
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        z-index: 9999;
-        background: white;
-        padding: 5px;
-        border-radius: 8px;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-      "></div>
-
-      <!-- 衛教小幫手懸浮按鈕 -->
-<button id="chat-toggle-btn" style="position: fixed; bottom: 20px; right: 20px; z-index: 9999; padding: 12px 18px; border-radius: 30px; background-color: #007bff; color: white; border: none; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.2); font-size: 16px; font-weight: bold;">
-    💬 專屬衛教諮詢
-</button>
-
-<!-- 衛教小幫手對話視窗 (使用 iframe 嵌入) -->
-<div id="chat-iframe-container" style="display: none; position: fixed; bottom: 70px; right: 20px; z-index: 9999; width: 380px; height: 600px; border: 1px solid #ddd; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 16px rgba(0,0,0,0.15); background-color: #fff;">
-    <iframe src="https://leo784533.pythonanywhere.com/" style="width: 100%; height: 100%; border: none;"></iframe>
-</div>
   </body>
 </html>
