@@ -117,7 +117,7 @@
     </footer>
     <button id="backToTopBtn" class="back-to-top" title="回到頁頂">⬆</button>
 
-    <div id="chat-fab" style="bottom: 90px; z-index: 9999;">
+    <div id="chat-fab" style="bottom: 90px; z-index: 9999">
       <i class="fa-regular fa-comment-dots"></i>
     </div>
 
@@ -155,7 +155,12 @@
           id="user-input"
           placeholder="請問我的報告有異常嗎？"
           autocomplete="off" />
-        <button id="send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+        <button id="send-btn">
+          <span id="btn-icon"><i class="fa-solid fa-paper-plane"></i></span>
+          <span id="loading-icon" style="display: none"
+            ><i class="fa-solid fa-spinner fa-spin"></i
+          ></span>
+        </button>
       </div>
     </div>
 
@@ -462,6 +467,19 @@
         const patientId = patientIdInput.value.trim();
         if (!text) return;
 
+        // 抓取剛剛新增的圖示元素
+        const btnIcon = document.getElementById("btn-icon");
+        const loadingIcon = document.getElementById("loading-icon");
+
+        // ==========================================
+        // 💡 防呆第一步：鎖定按鈕與輸入框
+        // ==========================================
+        sendBtn.disabled = true;
+        sendBtn.style.cursor = "not-allowed";
+        userInput.disabled = true;
+        btnIcon.style.display = "none"; // 隱藏紙飛機
+        loadingIcon.style.display = "inline-block"; // 顯示旋轉圈圈
+
         appendMessage(text, "user");
         userInput.value = "";
         chatHistory.push({ role: "user", parts: text });
@@ -496,6 +514,17 @@
           document.getElementById(loadingId).remove();
           appendMessage("網路連線失敗，請確認伺服器是否正常運作。", "ai");
           chatHistory.pop();
+        } finally {
+          // ==========================================
+          // 💡 防呆第二步：無論成功或失敗，一定要解鎖！
+          // ==========================================
+          sendBtn.disabled = false;
+          sendBtn.style.cursor = "pointer";
+          userInput.disabled = false;
+          btnIcon.style.display = "inline-block"; // 恢復紙飛機
+          loadingIcon.style.display = "none"; // 隱藏旋轉圈圈
+
+          userInput.focus(); // 自動將游標移回輸入框，方便客人打下一題
         }
       }
 
