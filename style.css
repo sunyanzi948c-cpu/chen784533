@@ -2337,3 +2337,210 @@ a {
 .dropdown-menu a.active::after {
     display: none;
 }
+
+/* ==========================================
+         2. AI 小助手懸浮按鈕與彈窗樣式
+         ========================================== */
+#chat-fab {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 60px;
+    height: 60px;
+    background-color: #007bff;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s, background-color 0.3s;
+    z-index: 999;
+}
+
+#chat-fab:hover {
+    transform: scale(1.1);
+    background-color: #0056b3;
+}
+
+/* 聊天室容器 */
+#chat-container {
+    position: fixed;
+    bottom: 100px;
+    right: 30px;
+    width: 380px;
+    max-width: calc(100vw - 40px);
+    height: 600px;
+    max-height: calc(100vh - 120px);
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 1000;
+    animation: slideUp 0.3s ease-out;
+}
+
+@media (max-width: 768px) {
+    #chat-container {
+        right: 20px;
+        bottom: 90px;
+    }
+
+    #chat-fab {
+        right: 20px;
+        bottom: 20px;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#chat-header {
+    background-color: #007bff;
+    color: white;
+    padding: 15px;
+    font-size: 1.1em;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#close-chat {
+    cursor: pointer;
+    font-size: 1.2em;
+    transition: color 0.2s;
+}
+
+#close-chat:hover {
+    color: #ddd;
+}
+
+/* ==========================================
+         3. 聊天室內部與對話框樣式
+         ========================================== */
+#chat-box {
+    flex-grow: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background-color: #f4f7f6;
+}
+
+.message {
+    padding: 10px 15px;
+    border-radius: 15px;
+    max-width: 85%;
+    line-height: 1.5;
+    font-size: 0.95em;
+    word-wrap: break-word;
+}
+
+.message p {
+    margin: 0 0 10px 0;
+}
+
+.message p:last-child {
+    margin: 0;
+}
+
+.user-msg {
+    background-color: #e3f2fd;
+    color: #0d47a1;
+    align-self: flex-end;
+    border-bottom-right-radius: 2px;
+}
+
+.ai-msg {
+    background-color: #ffffff;
+    color: #333;
+    border: 1px solid #eee;
+    align-self: flex-start;
+    border-bottom-left-radius: 2px;
+}
+
+#auth-area {
+    padding: 10px;
+    background-color: #e9ecef;
+    border-top: 1px solid #ddd;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#patient-id {
+    padding: 6px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    width: 100px;
+    outline: none;
+}
+
+#staff-login-btn,
+#upload-btn {
+    padding: 6px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    color: white;
+    margin-left: auto;
+}
+
+#staff-login-btn {
+    background-color: #6c757d;
+}
+
+#upload-btn {
+    background-color: #28a745;
+    display: none;
+}
+
+#input-area {
+    display: flex;
+    padding: 10px;
+    background-color: #fff;
+    border-top: 1px solid #eee;
+}
+
+#user-input {
+    flex-grow: 1;
+    padding: 10px 15px;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    outline: none;
+}
+
+#send-btn {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin-left: 10px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#send-btn:hover {
+    background-color: #0056b3;
+}
