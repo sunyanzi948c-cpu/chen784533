@@ -57,16 +57,24 @@
 
       <div class="carousel-track" id="carouselTrack">
         <div class="slide">
-          <img src="https://picsum.photos/1844/391?random=1" alt="IDF 糖尿病照護卓越中心認證" />
+          <img
+            src="https://picsum.photos/1844/391?random=1"
+            alt="IDF 糖尿病照護卓越中心認證" />
         </div>
         <div class="slide">
-          <img src="https://picsum.photos/1844/391?random=2" alt="李兆俊院長榮獲世界頂尖 Top5 學者" />
+          <img
+            src="https://picsum.photos/1844/391?random=2"
+            alt="李兆俊院長榮獲世界頂尖 Top5 學者" />
         </div>
         <div class="slide">
-          <img src="https://picsum.photos/1844/391?random=3" alt="李氏聯合診所 全方位慢性病治療" />
+          <img
+            src="https://picsum.photos/1844/391?random=3"
+            alt="李氏聯合診所 全方位慢性病治療" />
         </div>
         <div class="slide">
-          <img src="https://picsum.photos/1844/391?random=4" alt="藍文君診所 榮獲國健署特優獎" />
+          <img
+            src="https://picsum.photos/1844/391?random=4"
+            alt="藍文君診所 榮獲國健署特優獎" />
         </div>
       </div>
 
@@ -246,14 +254,17 @@
       startAutoPlay();
 
       // =========================================
-      // 首頁：動態載入 JSON 最新消息 (取前 4 筆)
+      // 首頁：動態載入 JSON 最新消息 (僅取門診異動、疫苗活動，前 4 筆)
       // =========================================
       document.addEventListener("DOMContentLoaded", () => {
         const indexNewsList = document.getElementById("index-news-list");
 
         if (indexNewsList) {
-          // 讀取我們之前建立的資料庫
-          fetch("news-data.json")
+          // 定義最新消息要顯示的分類
+          const newsCategories = ["門診異動", "疫苗活動"];
+
+          // 讀取資料庫 (加上時間戳記避免快取)
+          fetch("news-data.json?v=" + new Date().getTime())
             .then((response) => {
               if (!response.ok) throw new Error("無法讀取資料庫");
               return response.json();
@@ -261,23 +272,30 @@
             .then((data) => {
               indexNewsList.innerHTML = ""; // 清空預設內容
 
-              // 擷取陣列的前 4 筆資料 (最新的 4 篇)
-              const topNews = data.slice(0, 4);
+              // 1. 先過濾出指定分類，再取前 4 筆
+              const topNews = data
+                .filter((item) => newsCategories.includes(item.category))
+                .slice(0, 4);
 
-              // 將這 4 筆資料轉換成 HTML 並塞入首頁
+              // 2. 將資料轉換成 HTML 並塞入首頁
               topNews.forEach((item) => {
                 const liItem = `
-                              <li>
-                                  <div style="display: flex; gap: 10px; align-items: center;">
-                                      <span class="news-tag ${item.tagClass}" style="font-size: 0.75rem; padding: 2px 8px;">${item.category}</span>
-                                      <span class="news-date" style="margin: 0;">${item.date}</span>
-                                  </div>
-                                  
-                                  <a href="article.html?id=${item.id}">${item.title}</a>
-                              </li>
-                          `;
+                  <li>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                      <span class="news-tag ${item.tagClass}" style="font-size: 0.75rem; padding: 2px 8px;">${item.category}</span>
+                      <span class="news-date" style="margin: 0;">${item.date}</span>
+                    </div>
+                    <a href="article.html?id=${item.id}">${item.title}</a>
+                  </li>
+                `;
                 indexNewsList.insertAdjacentHTML("beforeend", liItem);
               });
+
+              // 防呆機制：如果目前沒有符合分類的消息
+              if (topNews.length === 0) {
+                indexNewsList.innerHTML =
+                  "<li style='color:#888;'>目前暫無最新消息</li>";
+              }
             })
             .catch((error) => {
               console.error("載入失敗:", error);
