@@ -6,7 +6,7 @@
         "title": "不可不知的痛 ~~ 帶狀皰疹",
         "duration": "12:45",
         "url": "https://www.youtube.com/watch?v=IS6qDoxO7Gg",
-        "description": "神經內科吳淑蓉醫師，跟大家聊的是帶狀皰疹，也就是一般我們說的『皮蛇』"
+        "description": "神經內科吳小明醫師，跟大家聊的是帶狀皰疹，也就是一般我們說的『皮蛇』"
     },
     {
         "id": 2,
@@ -14,26 +14,26 @@
         "tagClass": "tag-blue",
         "title": "什麼?!帶手機就可以測血糖了!",
         "duration": "01:30",
-        "url": "https://www.youtube.com/watch?v=D065QFnm4h0&t=2s",
+        "url": "https://www.youtube.com/watch?v=0VcsvIlsOnE",
         "description": "帶手機就能測血糖！看影片學CGM操作與優勢，輕鬆管理健康。"
     },
     {
         "id": 3,
         "category": "導覽",
         "tagClass": "tag-green",
-        "title": "⟪陳秋安診所介紹⟫",
+        "title": "⟪診所介紹⟫",
         "duration": "05:20",
-        "url": "https://www.youtube.com/watch?v=cWO5c_V8WEA",
-        "description": "東港陳秋安診所新開幕！市區好停車、無障礙，就診環境明亮舒適。"
+        "url": "https://www.youtube.com/watch?v=EWxVU1v7cbY",
+        "description": "診所新開幕！市區好停車、無障礙，就診環境明亮舒適。"
     },
     {
         "id": 4,
         "category": "導覽",
         "tagClass": "tag-green",
-        "title": "李氏聯合診所 | IDF糖尿病照護卓越中心特色介紹",
+        "title": "活力診所 | 中心特色介紹",
         "duration": "05:20",
         "url": "https://www.youtube.com/watch?v=xqoGYy0kAkI",
-        "description": "IDF糖尿病照護卓越中心特色介紹"
+        "description": "中心特色介紹"
     },
     {
         "id": 5,
@@ -41,7 +41,7 @@
         "tagClass": "tag-green",
         "title": "規律用藥",
         "duration": "05:20",
-        "url": "https://www.youtube.com/watch?v=uEvbQdUAAEQ",
+        "url": "https://www.youtube.com/watch?v=KGK2KZOFAPE",
         "description": "按時規律用藥是控制病情關鍵，請遵從醫囑服藥不中斷，守護健康！"
     },
     {
@@ -50,7 +50,7 @@
         "tagClass": "tag-green",
         "title": "❗別亂喝❗小心越喝越變胖還變老😥",
         "duration": "05:20",
-        "url": "https://www.youtube.com/watch?v=Q0mgmvWMo3g",
+        "url": "https://www.youtube.com/watch?v=HQ_mU73VhEQ",
         "description": "一樣是飲料居然差這麼多❓綠拿鐵就是比較健康❗❗❗"
     },
     {
@@ -59,7 +59,7 @@
         "tagClass": "tag-green",
         "title": "要洗腎了😥天塌了~洗完反而比較好❗❓❓",
         "duration": "05:20",
-        "url": "https://www.youtube.com/watch?v=gS7gUP21Kuo",
+        "url": "https://www.youtube.com/watch?v=MeGrr-lWpxU",
         "description": "洗腎並非人生黑白！只要做好透析治療，生活品質反而更能提升。"
     }
 ]
