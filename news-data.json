@@ -30,7 +30,7 @@
     },
     {
         "id": 4,
-        "category": "醫療新知",
+        "category": "糖尿病專區",
         "tagClass": "tag-green",
         "date": "2026/04/22",
         "image": "https://picsum.photos/613/735?random=1",
@@ -40,7 +40,7 @@
     },
     {
         "id": 5,
-        "category": "醫療新知",
+        "category": "糖尿病專區",
         "tagClass": "tag-green",
         "date": "2026/04/22",
         "image": "https://picsum.photos/613/735?random=2",
@@ -50,7 +50,7 @@
     },
     {
         "id": 6,
-        "category": "醫療新知",
+        "category": "腎臟專區",
         "tagClass": "tag-green",
         "date": "2026/04/22",
         "image": "https://picsum.photos/713/635?random=6",
@@ -60,7 +60,7 @@
     },
     {
         "id": 7,
-        "category": "醫療新知",
+        "category": "代謝症候群專區",
         "tagClass": "tag-green",
         "date": "2026/04/22",
         "image": "https://picsum.photos/613/735?random=9",
@@ -70,7 +70,7 @@
     },
     {
         "id": 8,
-        "category": "醫療新知",
+        "category": "護理專區",
         "tagClass": "tag-green",
         "date": "2026/04/22",
         "image": "https://picsum.photos/613/735?random=7",
@@ -90,7 +90,7 @@
     },
     {
         "id": 10,
-        "category": "醫療新知",
+        "category": "護理專區",
         "tagClass": "tag-green",
         "date": "2026/04/22",
         "image": "https://picsum.photos/613/735?random=28",
@@ -100,7 +100,7 @@
     },
     {
         "id": 11,
-        "category": "醫療新知",
+        "category": "代謝症候群專區",
         "tagClass": "tag-green",
         "date": "2026/04/22",
         "image": "https://picsum.photos/613/735?random=22",
