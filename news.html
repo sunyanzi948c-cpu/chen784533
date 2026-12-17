@@ -85,15 +85,21 @@
         const filterTabs = document.querySelectorAll(".filter-tabs .tab"); // 抓取所有膠囊按鈕
         let allNewsData = []; // 用來儲存從 JSON 抓下來的所有文章資料
 
-        // 1. 從 JSON 抓取資料 (只抓一次)
-        fetch("news-data.json")
+        // 定義本頁允許顯示的分類
+        const allowedCategories = ["門診異動", "疫苗活動"];
+
+        // 1. 從 JSON 抓取資料 (加上時間戳記避免快取)
+        fetch("news-data.json?v=" + new Date().getTime())
           .then((response) => {
             if (!response.ok) throw new Error("無法讀取資料庫檔案");
             return response.json();
           })
           .then((data) => {
-            allNewsData = data; // 把抓到的資料存起來備用
-            renderNews(allNewsData); // 初始載入：顯示全部文章
+            // 只保留「門診異動」與「疫苗活動」的資料
+            allNewsData = data.filter((item) =>
+              allowedCategories.includes(item.category),
+            );
+            renderNews(allNewsData); // 初始載入：只顯示這兩個分類
           })
           .catch((error) => {
             console.error("錯誤原因:", error);
