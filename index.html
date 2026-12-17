@@ -388,9 +388,29 @@
       }
 
       // =========================================
-      // 首頁：動態載入 JSON 影片專區 (自動取最新 3 筆)
+      // 首頁：動態載入 JSON 影片專區 (自動取最新 3 筆，點擊直接播放)
       // =========================================
       const indexVideoGrid = document.getElementById("index-video-grid");
+
+      // 點擊卡片後，將縮圖區塊直接替換為 YouTube 播放器
+      function playInlineVideo(cardElement, videoId) {
+        if (!videoId) return;
+        const thumbnail = cardElement.querySelector(".video-thumbnail");
+        // 如果已經在播放中，就不再重複建立 iframe
+        if (!thumbnail || thumbnail.querySelector("iframe")) return;
+
+        thumbnail.innerHTML = `
+          <iframe
+            src="https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0"
+            title="YouTube video player"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;">
+          </iframe>
+        `;
+        cardElement.style.cursor = "default";
+      }
 
       if (indexVideoGrid) {
         fetch("video-data.json?v=" + new Date().getTime())
@@ -412,13 +432,15 @@
                 videoId = video.url.split("v=")[1].split("&")[0];
               } else if (video.url.includes("youtu.be/")) {
                 videoId = video.url.split("youtu.be/")[1].split("?")[0];
+              } else if (video.url.includes("embed/")) {
+                videoId = video.url.split("embed/")[1].split("?")[0];
               }
               const thumbnailUrl = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
 
-              // 生成符合首頁樣式的影片卡片
+              // 生成符合首頁樣式的影片卡片（點擊改為直接播放）
               const videoCardHTML = `
-                <div class="video-card" onclick="window.location.href='video.html'" style="cursor: pointer;">
-                  <div class="video-thumbnail" style="background-image: url('${thumbnailUrl}'); background-size: cover; background-position: center; position: relative;">
+                <div class="video-card" onclick="playInlineVideo(this, '${videoId}')" style="cursor: pointer;">
+                  <div class="video-thumbnail" style="background-image: url('${thumbnailUrl}'); background-size: cover; background-position: center; position: relative; overflow: hidden;">
                      <div style="position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.3); display:flex; justify-content:center; align-items:center;">
                         <span style="color:white; font-size:3rem; opacity:0.8; text-shadow: 0 2px 10px rgba(0,0,0,0.5);">▶</span>
                      </div>
